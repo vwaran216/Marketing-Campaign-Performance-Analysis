@@ -438,6 +438,24 @@ Step 6: Run the dashboard
 
 bash
 
+## Streamlit Dashboard
+
+The project includes an interactive Streamlit dashboard
+for exploring marketing campaign performance.
+
+### Dashboard Features
+- Campaign performance analysis
+- Revenue prediction
+- Profit and loss classification
+- Interactive visualizations
+- Insights tab
+
+### Run the Dashboard
+Run the following command from the project root:
+
+    streamlit run dashboards/app.py
+    
+
 streamlit run dashboards/app.py
 
 
