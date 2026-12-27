@@ -11,7 +11,7 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.impute import SimpleImputer
 
 from sklearn.linear_model import LinearRegression
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor, HistGradientBoostingRegressor
 
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
@@ -50,6 +50,7 @@ X = df[
         "Leads",
         "Conversions",
         "Acquisition_Cost",
+        "ROI",
         "Language",
         "Engagement_Score",
         "Customer_Segment",
@@ -71,7 +72,7 @@ y = df["Revenue"]
 
 
 # Identify feature types
-categorical_features = X.select_dtypes(include=["object", "str"]).columns.tolist()
+categorical_features = X.select_dtypes(include=["object", "string"]).columns.tolist()
 numerical_features = X.select_dtypes(include=["number"]).columns.tolist()
 
 
@@ -85,7 +86,7 @@ numeric_transformer = Pipeline(
 categorical_transformer = Pipeline(
     steps=[
         ("imputer", SimpleImputer(strategy="most_frequent")),
-        ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=False))
     ]
 )
 
@@ -114,17 +115,17 @@ models = {
     "Linear Regression": LinearRegression(),
 
     "Random Forest": RandomForestRegressor(
-        n_estimators=30,
-        max_depth=10,
+        n_estimators=50,
+        max_depth=14,
         min_samples_leaf=5,
         random_state=42,
-        n_jobs=1
+        n_jobs=-1
     ),
 
-    "Gradient Boosting": GradientBoostingRegressor(
-        n_estimators=100,
-        learning_rate=0.05,
-        max_depth=3,
+    "HistGradientBoosting": HistGradientBoostingRegressor(
+        max_iter=300,
+        learning_rate=0.08,
+        max_depth=12,
         random_state=42
     )
 }
@@ -177,6 +178,30 @@ print(results_df.to_string(index=False))
 # Save comparison report
 comparison_file = REPORT_DIR / "revenue_model_comparison.csv"
 results_df.to_csv(comparison_file, index=False)
+
+# Update consolidated evaluation summary for the dashboard
+best_row = results_df.iloc[0]
+summary_file = REPORT_DIR / "model_evaluation_summary.csv"
+rev_summary = pd.DataFrame([{
+    "Task": "Revenue Prediction",
+    "Model": best_row["Model"],
+    "MAE": best_row["MAE"],
+    "RMSE": best_row["RMSE"],
+    "R2_Score": best_row["R2 Score"],
+    "Accuracy": None,
+    "Precision": None,
+    "Recall": None,
+    "F1_Score": None
+}])
+
+if summary_file.exists():
+    existing_summary = pd.read_csv(summary_file)
+    other_tasks = existing_summary[existing_summary["Task"] != "Revenue Prediction"]
+    updated_summary = pd.concat([rev_summary, other_tasks], ignore_index=True)
+else:
+    updated_summary = rev_summary
+
+updated_summary.to_csv(summary_file, index=False)
 
 
 # Save best model

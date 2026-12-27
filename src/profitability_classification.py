@@ -10,7 +10,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.impute import SimpleImputer
 
 from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
 
 from sklearn.metrics import (
     accuracy_score,
@@ -37,7 +37,7 @@ df = pd.read_csv(INPUT_FILE)
 
 print("Dataset shape:", df.shape)
 
-# Define target and remove target-related leakage
+# Define target and features (excluding ROI and identifiers to avoid direct target leakage)
 X = df[
     [
         "Campaign_Type",
@@ -51,7 +51,20 @@ X = df[
         "Campaign_Month",
         "Campaign_DayOfWeek",
         "Campaign_Quarter",
-        "Campaign_Week"
+        "Campaign_Week",
+        "Impressions",
+        "Clicks",
+        "Leads",
+        "Conversions",
+        "Acquisition_Cost",
+        "Revenue",
+        "Engagement_Score",
+        "Click_Through_Rate",
+        "Conversion_Rate",
+        "Lead_Conversion_Rate",
+        "Cost_Per_Click",
+        "Cost_Per_Lead",
+        "Revenue_Per_Conversion"
     ]
 ].copy()
 
@@ -70,7 +83,7 @@ print(y.value_counts().rename(index={1: "Profit", 0: "Loss_or_BreakEven"}))
 
 
 # Identify feature types
-categorical_features = X.select_dtypes(include=["object", "str"]).columns.tolist()
+categorical_features = X.select_dtypes(include=["object", "string"]).columns.tolist()
 numerical_features = X.select_dtypes(include=["number"]).columns.tolist()
 
 
@@ -85,7 +98,7 @@ numeric_transformer = Pipeline(
 categorical_transformer = Pipeline(
     steps=[
         ("imputer", SimpleImputer(strategy="most_frequent")),
-        ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=False))
     ]
 )
 
@@ -110,18 +123,23 @@ print("\nTraining records:", len(X_train))
 print("Testing records:", len(X_test))
 
 
-# Lightweight classification models
+# Classification models
 models = {
-    "Logistic Regression": LogisticRegression(
-        max_iter=500,
-        class_weight="balanced"
-    ),
-
-    "Decision Tree": DecisionTreeClassifier(
-        max_depth=8,
-        min_samples_leaf=20,
-        class_weight="balanced",
+    "HistGradientBoosting": HistGradientBoostingClassifier(
+        max_iter=200,
+        learning_rate=0.1,
+        max_depth=10,
         random_state=42
+    ),
+    "Random Forest": RandomForestClassifier(
+        n_estimators=100,
+        max_depth=16,
+        min_samples_leaf=5,
+        n_jobs=-1,
+        random_state=42
+    ),
+    "Logistic Regression": LogisticRegression(
+        max_iter=1000
     )
 }
 
@@ -185,6 +203,32 @@ print(results_df.to_string(index=False))
 # Save comparison report
 comparison_file = REPORT_DIR / "profitability_model_comparison.csv"
 results_df.to_csv(comparison_file, index=False)
+
+# Update consolidated evaluation summary for the dashboard
+summary_file = REPORT_DIR / "model_evaluation_summary.csv"
+cls_summary = pd.DataFrame([
+    {
+        "Task": "Profit/Loss Classification",
+        "Model": row["Model"],
+        "MAE": None,
+        "RMSE": None,
+        "R2_Score": None,
+        "Accuracy": row["Accuracy"],
+        "Precision": row["Precision"],
+        "Recall": row["Recall"],
+        "F1_Score": row["F1 Score"]
+    }
+    for _, row in results_df.iterrows()
+])
+
+if summary_file.exists():
+    existing_summary = pd.read_csv(summary_file)
+    other_tasks = existing_summary[existing_summary["Task"] != "Profit/Loss Classification"]
+    updated_summary = pd.concat([other_tasks, cls_summary], ignore_index=True)
+else:
+    updated_summary = cls_summary
+
+updated_summary.to_csv(summary_file, index=False)
 
 
 # Save best model

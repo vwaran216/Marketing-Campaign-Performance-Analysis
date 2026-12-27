@@ -42,7 +42,6 @@ def load_data():
     return pd.read_csv(DATA_FILE)
 
 
-@st.cache_data
 def load_evaluation():
     if EVALUATION_FILE.exists():
         return pd.read_csv(EVALUATION_FILE)
@@ -372,8 +371,6 @@ if not evaluation.empty:
 
     # Revenue Prediction
 
-    st.subheader("Revenue Prediction – Linear Regression")
-
     revenue_result = evaluation[
         evaluation["Task"] == "Revenue Prediction"
     ]
@@ -381,6 +378,8 @@ if not evaluation.empty:
     if not revenue_result.empty:
 
         result = revenue_result.iloc[0]
+
+        st.subheader(f"Revenue Prediction – {result['Model']}")
 
         col1, col2, col3 = st.columns(3)
 

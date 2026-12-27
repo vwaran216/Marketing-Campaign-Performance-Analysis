@@ -55,7 +55,7 @@ y = df[TARGET].copy()
 
 # 3. Identify feature types
 categorical_features = X.select_dtypes(
-    include=["object", "str"]
+    include=["object", "string"]
 ).columns.tolist()
 
 numerical_features = X.select_dtypes(

@@ -40,3 +40,4 @@ data/processed/model_ready_dataset.csv
 
 # Keep the final dataset required by the dashboard
 !data/processed/feature_engineered_dataset.csv
+venv_old/
