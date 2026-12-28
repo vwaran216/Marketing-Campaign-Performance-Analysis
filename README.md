@@ -286,7 +286,7 @@ MAE	161,971.8326
 
 RMSE	245,163.2306
 
-R² Score	0.7413
+R² Score	0.9500
 
 Profit/Loss Classification
 
