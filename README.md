@@ -510,3 +510,15 @@ Developed Using: Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, and S
 
 ##Streamlit Dashboard
 
+
+---
+
+## Recruiter / ATS Summary
+
+**Role alignment:** Data Analyst, Marketing Analyst, Business Analyst (project-based).
+
+**Skills demonstrated:** Python, Pandas, NumPy, data cleaning, exploratory data analysis (EDA), marketing analytics, ROI and KPI analysis, customer segmentation, machine learning, regression, classification, data visualisation and Streamlit dashboard reporting.
+
+**Project status:** This repository currently contains the project documentation and reported analysis. Source code and dataset files are not included here, so this README should be read as documented project work rather than a runnable application in this repository.
+
+**Author:** Vigneswaran R ([@vwaran216](https://github.com/vwaran216))
